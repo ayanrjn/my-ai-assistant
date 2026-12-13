@@ -2,292 +2,215 @@
 import streamlit as st
 from datetime import date, datetime
 
-# ---------------- PAGE SETTINGS ----------------
+# ---------------- PAGE CONFIG ----------------
 
 st.set_page_config(
-    page_title="NOVA | Personal Assistant",
-    page_icon="✦",
-    layout="wide",
-    initial_sidebar_state="expanded"
+    page_title="NOVA AI",
+    page_icon="✨",
+    layout="wide"
 )
 
-# ---------------- PREMIUM DESIGN ----------------
-
-st.markdown("""
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-
-html, body, [class*="css"] {
-    font-family: 'Inter', sans-serif;
-}
-
-.stApp {
-    background: #09090f;
-    color: #f5f3ff;
-}
-
-[data-testid="stSidebar"] {
-    background: #11111c;
-    border-right: 1px solid #29263b;
-}
-
-h1, h2, h3 {
-    color: #ffffff;
-}
-
-p, label {
-    color: #c5c1d6;
-}
-
-.main-title {
-    font-size: 34px;
-    font-weight: 800;
-    color: white;
-}
-
-.subtitle {
-    color: #a6a1b8;
-    font-size: 15px;
-    margin-bottom: 25px;
-}
-
-.panel {
-    background: #151522;
-    border: 1px solid #29263b;
-    border-radius: 16px;
-    padding: 20px;
-    margin-bottom: 15px;
-}
-
-.metric-card {
-    background: linear-gradient(135deg, #211b35, #151522);
-    border: 1px solid #393052;
-    border-radius: 16px;
-    padding: 18px;
-}
-
-.metric-label {
-    color: #aaa4c0;
-    font-size: 13px;
-}
-
-.metric-value {
-    color: white;
-    font-size: 27px;
-    font-weight: 800;
-}
-
-.purple-text {
-    color: #a78bfa;
-}
-
-div.stButton > button {
-    background: #8056e8;
-    color: white;
-    border: none;
-    border-radius: 10px;
-    font-weight: 600;
-    min-height: 42px;
-}
-
-div.stButton > button:hover {
-    background: #956ff5;
-    color: white;
-}
-
-[data-testid="stChatMessage"] {
-    background: #151522;
-    border: 1px solid #29263b;
-    border-radius: 14px;
-}
-
-input, textarea {
-    background-color: #171725 !important;
-    color: white !important;
-}
-
-.stProgress > div > div > div {
-    background-color: #9b7aff;
-}
-
-footer {
-    visibility: hidden;
-}
-
-@media (max-width: 600px) {
-    .main-title {
-        font-size: 27px;
-    }
-    .panel {
-        padding: 14px;
-    }
-}
-</style>
-""", unsafe_allow_html=True)
-
-# ---------------- SESSION DATA ----------------
+# ---------------- SESSION STATE ----------------
 
 defaults = {
+    "page": "Home",
     "tasks": [],
-    "habits": ["Read a book", "Exercise", "Drink enough water"],
-    "habit_done": {},
+    "habits": [],
     "study_plans": [],
     "chat_history": []
 }
 
 for key, value in defaults.items():
     if key not in st.session_state:
-        st.session_state[key] = value.copy()
+        st.session_state[key] = value
 
-# ---------------- BASIC CHAT RESPONSES ----------------
+# ---------------- DESIGN ----------------
 
-def nova_reply(message):
-    msg = message.lower().strip()
+st.markdown("""
+<style>
+.stApp {
+    background: #0D0B14;
+    color: white;
+}
+[data-testid="stSidebar"] {
+    background: #171321;
+}
+h1, h2, h3 {
+    color: #FFFFFF !important;
+}
+p, label {
+    color: #D0C5DF;
+}
+.stButton button {
+    background: #7545B5;
+    color: white;
+    border: 1px solid #9665D1;
+    border-radius: 12px;
+    min-height: 45px;
+    width: 100%;
+}
+.stButton button:hover {
+    background: #9665D1;
+    color: white;
+}
+.card {
+    background: #1B1627;
+    border: 1px solid #382B4B;
+    border-radius: 15px;
+    padding: 18px;
+    margin-bottom: 12px;
+}
+.hero {
+    background: linear-gradient(120deg,#291A40,#171222);
+    border: 1px solid #8054B5;
+    border-radius: 18px;
+    padding: 24px;
+    margin-bottom: 20px;
+}
+.plan {
+    background: #1B1627;
+    border: 1px solid #594071;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 15px;
+}
+.small {
+    color: #B7A8CA;
+    font-size: 13px;
+}
+</style>
+""", unsafe_allow_html=True)
 
-    if any(word in msg for word in ["hello", "hi", "hey"]):
-        return "Hello! I'm NOVA, your personal assistant. How can I help you today?"
+# ---------------- NAVIGATION ----------------
 
-    elif "your name" in msg:
-        return "I'm NOVA, your personal daily life assistant."
+def go(page):
+    st.session_state.page = page
 
-    elif "time" in msg:
-        return "The current time is " + datetime.now().strftime("%I:%M %p") + "."
-
-    elif "date" in msg or "today" in msg:
-        return "Today's date is " + date.today().strftime("%d %B %Y") + "."
-
-    elif "study" in msg:
-        return "Let's make a study plan! Choose your subject, divide it into small topics, and take short breaks."
-
-    elif "routine" in msg or "schedule" in msg:
-        return "Start with your most important task, make time for studying, and remember to take breaks."
-
-    elif "habit" in msg:
-        return "Choose one small habit and practise it consistently. You can track it in the Habit Tracker."
-
-    elif "motivate" in msg or "motivation" in msg:
-        return "Progress takes time. Focus on one useful step today instead of worrying about everything at once."
-
-    elif "help" in msg:
-        return "I can help you with basic daily planning, study suggestions, habits and time management."
-
-    else:
-        return "I'm currently running in basic mode, so I don't understand every question yet. Real AI integration will make me much smarter!"
-
-# ---------------- SIDEBAR ----------------
+pages = [
+    "Home",
+    "AI Chat",
+    "Study Assistant",
+    "Image Studio",
+    "Video Studio",
+    "Voice Assistant",
+    "Daily Planner",
+    "Task Manager",
+    "Habit Tracker",
+    "Notes & Documents",
+    "Web Research",
+    "Translator",
+    "Smart Calculator",
+    "Idea Generator",
+    "Subscriptions",
+    "Settings"
+]
 
 with st.sidebar:
-    st.markdown("## ✦ NOVA")
+    st.markdown("# ✨ NOVA")
     st.caption("YOUR PERSONAL AI ASSISTANT")
-    st.markdown("---")
+    st.divider()
 
-    page = st.radio(
-        "NAVIGATION",
-        [
-            "Home",
-            "AI Chat",
-            "Daily Routine",
-            "Habit Tracker",
-            "Study Planner"
-        ]
-    )
+    for p in pages:
+        if st.button(
+            p,
+            key="nav_" + p,
+            use_container_width=True
+        ):
+            go(p)
 
-    st.markdown("---")
-    st.caption("NOVA VERSION 2.0")
-    st.caption("Your day. Your goals. Your progress.")
+    st.divider()
+    st.caption("NOVA AI • VERSION 3.0")
 
-# ---------------- HOME ----------------
+page = st.session_state.page
+
+# ---------------- HOME DASHBOARD ----------------
 
 if page == "Home":
 
-    st.markdown('<div class="main-title">Welcome to NOVA ✦</div>', unsafe_allow_html=True)
+    st.markdown("""
+    <div class="hero">
+        <h1>Welcome to NOVA ✨</h1>
+        <p>Your personal AI assistant.</p>
+        <p class="small">
+        Think smarter. Learn faster. Organise better.
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
 
-    st.markdown(
-        '<div class="subtitle">Your personal daily life manager. Let’s make today productive.</div>',
-        unsafe_allow_html=True
-    )
+    st.subheader("Ask NOVA anything")
 
-    total = len(st.session_state.tasks)
-    completed = sum(1 for t in st.session_state.tasks if t["done"])
-    pending = total - completed
+    if st.button("💬 Open AI Chat"):
+        go("AI Chat")
+        st.rerun()
 
-    col1, col2, col3 = st.columns(3)
+    st.divider()
+    st.subheader("All Features")
 
-    with col1:
-        st.markdown(f"""
-        <div class="metric-card">
-        <div class="metric-label">TOTAL TASKS</div>
-        <div class="metric-value">{total}</div>
-        </div>
-        """, unsafe_allow_html=True)
+    features = [
+        ("💬", "AI Chat"),
+        ("🎓", "Study Assistant"),
+        ("🎨", "Image Studio"),
+        ("🎬", "Video Studio"),
+        ("🎙️", "Voice Assistant"),
+        ("📅", "Daily Planner"),
+        ("✅", "Task Manager"),
+        ("🔥", "Habit Tracker"),
+        ("📝", "Notes & Documents"),
+        ("🌐", "Web Research"),
+        ("🌍", "Translator"),
+        ("🧮", "Smart Calculator"),
+        ("💡", "Idea Generator"),
+        ("⚙️", "Settings")
+    ]
 
-    with col2:
-        st.markdown(f"""
-        <div class="metric-card">
-        <div class="metric-label">COMPLETED</div>
-        <div class="metric-value">{completed}</div>
-        </div>
-        """, unsafe_allow_html=True)
+    cols = st.columns(2)
 
-    with col3:
-        st.markdown(f"""
-        <div class="metric-card">
-        <div class="metric-label">PENDING</div>
-        <div class="metric-value">{pending}</div>
-        </div>
-        """, unsafe_allow_html=True)
+    for i, (emoji, name) in enumerate(features):
+        with cols[i % 2]:
+            if st.button(
+                f"{emoji}  {name}",
+                key="feature_" + name
+            ):
+                go(name)
+                st.rerun()
 
-    st.markdown("### Productivity")
-    progress = completed / total if total else 0
-    st.progress(progress)
-    st.caption(f"{int(progress * 100)}% tasks completed")
+    st.divider()
+    st.subheader("Today's Overview")
 
-    st.markdown("### Quick overview")
+    c1, c2 = st.columns(2)
 
-    if st.session_state.tasks:
-        for task in st.session_state.tasks:
-            symbol = "✅" if task["done"] else "⏳"
-            st.write(f"{symbol} {task['name']}")
-    else:
-        st.info("No tasks yet. Add your first task in Daily Routine.")
+    with c1:
+        st.markdown(
+            f"""<div class="card">
+            <h2>{len(st.session_state.tasks)}</h2>
+            <p>Tasks created</p></div>""",
+            unsafe_allow_html=True
+        )
 
-    st.markdown("### Meet your assistant")
-    st.markdown(
-        '<div class="panel">✦ NOVA is ready to help you organise your day. Open AI Chat to start a conversation.</div>',
-        unsafe_allow_html=True
-    )
+    with c2:
+        st.markdown(
+            f"""<div class="card">
+            <h2>{len(st.session_state.habits)}</h2>
+            <p>Active habits</p></div>""",
+            unsafe_allow_html=True
+        )
+
+    st.divider()
+
+    if st.button("👑  SUBSCRIPTIONS"):
+        go("Subscriptions")
+        st.rerun()
 
 # ---------------- AI CHAT ----------------
 
 elif page == "AI Chat":
 
-    st.markdown('<div class="main-title">NOVA Chat ✦</div>', unsafe_allow_html=True)
-    st.markdown(
-        '<div class="subtitle">Your personal conversation space.</div>',
-        unsafe_allow_html=True
-    )
+    st.title("💬 NOVA AI Chat")
+    st.caption("Your intelligent conversation space")
 
-    top1, top2 = st.columns([4, 1])
-
-    with top1:
-        st.caption("NOVA BASIC MODE")
-
-    with top2:
-        if st.button("Clear Chat", use_container_width=True):
-            st.session_state.chat_history = []
-            st.rerun()
-
-    if not st.session_state.chat_history:
-        st.markdown("""
-        <div class="panel">
-        <h3>How can I help you today?</h3>
-        <p>Ask me about studying, daily routines, habits or productivity.</p>
-        </div>
-        """, unsafe_allow_html=True)
-
-    for chat in st.session_state.chat_history:
-        with st.chat_message(chat["role"]):
-            st.write(chat["content"])
+    for msg in st.session_state.chat_history:
+        with st.chat_message(msg["role"]):
+            st.write(msg["content"])
 
     prompt = st.chat_input("Message NOVA...")
 
@@ -297,154 +220,248 @@ elif page == "AI Chat":
             "content": prompt
         })
 
-        answer = nova_reply(prompt)
+        reply = (
+            "I'm currently running in basic mode. "
+            "A real AI model connection is needed for "
+            "advanced reasoning and general questions. "
+            "We will add that integration in a future update."
+        )
+
+        with st.chat_message("user"):
+            st.write(prompt)
+
+        with st.chat_message("assistant"):
+            st.write(reply)
 
         st.session_state.chat_history.append({
             "role": "assistant",
-            "content": answer
+            "content": reply
         })
 
+    if st.button("Clear Chat"):
+        st.session_state.chat_history = []
         st.rerun()
 
-# ---------------- DAILY ROUTINE ----------------
+# ---------------- SUBSCRIPTIONS ----------------
 
-elif page == "Daily Routine":
+elif page == "Subscriptions":
 
-    st.markdown('<div class="main-title">Daily Routine 📅</div>', unsafe_allow_html=True)
-    st.markdown('<div class="subtitle">Organise your day, one task at a time.</div>', unsafe_allow_html=True)
+    st.title("👑 NOVA Subscriptions")
+    st.write("Choose the plan that suits your needs.")
 
-    with st.form("task_form", clear_on_submit=True):
-        task_name = st.text_input("What do you need to do?")
-        submitted = st.form_submit_button("＋ Add Task", use_container_width=True)
+    plans = [
+        {
+            "name": "NOVA Basic",
+            "price": "FREE",
+            "description": "Start your NOVA experience.",
+            "features": [
+                "Basic AI features",
+                "Daily Planner",
+                "Habit Tracker",
+                "Study Planner",
+                "Basic notes"
+            ]
+        },
+        {
+            "name": "NOVA Plus",
+            "price": "₹99 / month",
+            "description": "More possibilities for everyday users.",
+            "features": [
+                "Higher AI usage limits",
+                "Advanced study assistance",
+                "Image generation allowance",
+                "Personalised planning",
+                "Saved chat history"
+            ]
+        },
+        {
+            "name": "NOVA Pro",
+            "price": "₹299 / month",
+            "description": "A more powerful AI experience.",
+            "features": [
+                "Higher AI usage limits",
+                "Advanced reasoning",
+                "More image generation",
+                "Video generation allowance",
+                "Voice assistant features"
+            ]
+        },
+        {
+            "name": "NOVA Ultra",
+            "price": "₹599 / month",
+            "description": "The advanced NOVA experience.",
+            "features": [
+                "Highest available usage limits",
+                "Advanced creative tools",
+                "Larger storage allowance",
+                "Extended personalisation",
+                "Priority support"
+            ]
+        }
+    ]
 
-        if submitted:
-            if task_name.strip():
-                st.session_state.tasks.append({
-                    "name": task_name.strip(),
-                    "done": False
-                })
-                st.rerun()
-            else:
-                st.warning("Please enter a task.")
+    for plan in plans:
+        st.markdown(
+            f"""<div class="plan">
+            <h2>{plan['name']}</h2>
+            <h1>{plan['price']}</h1>
+            <p>{plan['description']}</p>
+            </div>""",
+            unsafe_allow_html=True
+        )
 
-    st.markdown("### Your tasks")
+        for feature in plan["features"]:
+            st.write("✓ " + feature)
 
-    if not st.session_state.tasks:
-        st.info("Your task list is empty.")
+        if plan["name"] == "NOVA Basic":
+            st.info("Basic plan")
+        else:
+            st.button(
+                "Upgrade to " + plan["name"],
+                key="upgrade_" + plan["name"],
+                disabled=True
+            )
+
+        st.divider()
+
+    st.caption(
+        "Plans and prices are proposed examples. "
+        "Payments are not enabled yet."
+    )
+
+# ---------------- DAILY PLANNER ----------------
+
+elif page == "Daily Planner":
+
+    st.title("📅 Daily Planner")
+
+    task = st.text_input("What do you want to do today?")
+
+    if st.button("Add to planner"):
+        if task:
+            st.session_state.tasks.append(task)
+            st.success("Added successfully!")
 
     for i, task in enumerate(st.session_state.tasks):
-        col1, col2 = st.columns([5, 1])
+        st.write(f"{i+1}. {task}")
 
-        with col1:
-            checked = st.checkbox(
-                task["name"],
-                value=task["done"],
-                key=f"task_{i}"
-            )
-            st.session_state.tasks[i]["done"] = checked
+# ---------------- TASK MANAGER ----------------
 
-        with col2:
-            if st.button("🗑️", key=f"delete_task_{i}"):
-                st.session_state.tasks.pop(i)
-                st.rerun()
+elif page == "Task Manager":
+
+    st.title("✅ Task Manager")
+
+    task = st.text_input("Enter a new task")
+
+    if st.button("Create Task"):
+        if task:
+            st.session_state.tasks.append(task)
+            st.success("Task created!")
+
+    for task in st.session_state.tasks:
+        st.write("• " + task)
 
 # ---------------- HABIT TRACKER ----------------
 
 elif page == "Habit Tracker":
 
-    st.markdown('<div class="main-title">Habit Tracker 🎯</div>', unsafe_allow_html=True)
-    st.markdown('<div class="subtitle">Build positive daily habits.</div>', unsafe_allow_html=True)
+    st.title("🔥 Habit Tracker")
 
-    with st.form("habit_form", clear_on_submit=True):
-        new_habit = st.text_input("Add a new habit")
-        submitted = st.form_submit_button("＋ Add Habit", use_container_width=True)
+    habit = st.text_input("Enter a habit")
 
-        if submitted:
-            if new_habit.strip():
-                if new_habit.strip() not in st.session_state.habits:
-                    st.session_state.habits.append(new_habit.strip())
-                    st.rerun()
-                else:
-                    st.warning("Habit already exists.")
-            else:
-                st.warning("Enter a habit.")
+    if st.button("Add Habit"):
+        if habit:
+            st.session_state.habits.append(habit)
+            st.success("Habit added!")
 
-    st.markdown("### Today's habits")
+    for habit in st.session_state.habits:
+        st.checkbox(habit, key="habit_" + habit)
 
-    today_key = str(date.today())
-    completed_habits = 0
+# ---------------- STUDY ASSISTANT ----------------
 
-    for i, habit in enumerate(st.session_state.habits):
-        key = f"{today_key}_{i}"
+elif page == "Study Assistant":
 
-        checked = st.checkbox(
-            habit,
-            value=st.session_state.habit_done.get(key, False),
-            key=f"habit_{key}"
+    st.title("🎓 Study Assistant")
+    st.write("Your learning workspace.")
+
+    subject = st.text_input("Subject")
+    topic = st.text_input("Topic to study")
+
+    if st.button("Add Study Topic"):
+        if subject and topic:
+            st.session_state.study_plans.append(
+                f"{subject}: {topic}"
+            )
+            st.success("Study topic added!")
+
+    for item in st.session_state.study_plans:
+        st.write("📚 " + item)
+
+    st.info(
+        "Advanced AI explanations and question solving "
+        "will be added after connecting an AI model."
+    )
+
+# ---------------- FUTURE FEATURE PAGES ----------------
+
+elif page in [
+    "Image Studio",
+    "Video Studio",
+    "Voice Assistant",
+    "Notes & Documents",
+    "Web Research",
+    "Translator",
+    "Smart Calculator",
+    "Idea Generator"
+]:
+
+    st.title(page)
+    st.write("Welcome to your NOVA workspace.")
+
+    st.info(
+        "This feature's interface will be developed "
+        "in a future update. Some features require "
+        "external AI services."
+    )
+
+    if page == "Smart Calculator":
+        a = st.number_input("First number")
+        b = st.number_input("Second number")
+
+        operation = st.selectbox(
+            "Operation",
+            ["Addition", "Subtraction", "Multiplication", "Division"]
         )
 
-        st.session_state.habit_done[key] = checked
+        if st.button("Calculate"):
+            if operation == "Addition":
+                st.write(a + b)
+            elif operation == "Subtraction":
+                st.write(a - b)
+            elif operation == "Multiplication":
+                st.write(a * b)
+            elif operation == "Division":
+                if b != 0:
+                    st.write(a / b)
+                else:
+                    st.error("Cannot divide by zero.")
 
-        if checked:
-            completed_habits += 1
+# ---------------- SETTINGS ----------------
 
-        if st.button("Remove", key=f"remove_habit_{i}"):
-            st.session_state.habits.pop(i)
-            st.rerun()
+elif page == "Settings":
 
-    total_habits = len(st.session_state.habits)
-    habit_progress = completed_habits / total_habits if total_habits else 0
+    st.title("⚙️ NOVA Settings")
 
-    st.progress(habit_progress)
-    st.caption(f"{completed_habits} of {total_habits} habits completed")
+    st.subheader("Appearance")
+    st.write("Dark Premium Theme")
 
-# ---------------- STUDY PLANNER ----------------
+    st.subheader("Account")
+    st.write("Account management will be added later.")
 
-elif page == "Study Planner":
+    st.subheader("Subscription")
+    if st.button("View Subscription Plans"):
+        go("Subscriptions")
+        st.rerun()
 
-    st.markdown('<div class="main-title">Study Planner 📚</div>', unsafe_allow_html=True)
-    st.markdown('<div class="subtitle">Plan your studies and stay organised.</div>', unsafe_allow_html=True)
-
-    with st.form("study_form", clear_on_submit=True):
-        subject = st.text_input("Subject")
-        topic = st.text_input("Topic or chapter")
-        study_date = st.date_input("Study date", value=date.today())
-
-        submitted = st.form_submit_button("＋ Add Study Plan", use_container_width=True)
-
-        if submitted:
-            if subject.strip() and topic.strip():
-                st.session_state.study_plans.append({
-                    "subject": subject.strip(),
-                    "topic": topic.strip(),
-                    "date": str(study_date)
-                })
-                st.rerun()
-            else:
-                st.warning("Enter both subject and topic.")
-
-    st.markdown("### Your study plans")
-
-    if not st.session_state.study_plans:
-        st.info("No study plans yet.")
-
-    for i, plan in enumerate(st.session_state.study_plans):
-        st.markdown(f"""
-        <div class="panel">
-        <b class="purple-text">{plan['subject']}</b><br>
-        {plan['topic']}<br>
-        <small>📅 {plan['date']}</small>
-        </div>
-        """, unsafe_allow_html=True)
-
-        if st.button("Remove plan", key=f"delete_plan_{i}"):
-            st.session_state.study_plans.pop(i)
-            st.rerun()
-
-# ---------------- FOOTER ----------------
-
-st.markdown("---")
-st.markdown(
-    "<center><small style='color:#77718d;'>✦ NOVA — Your day. Your goals. Your progress.</small></center>",
-    unsafe_allow_html=True
-)
+    st.caption("NOVA AI • Your personal assistant")
+    
